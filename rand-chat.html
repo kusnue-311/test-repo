@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>언더가든 - 랜덤 채팅</title>
+    <meta name="description" content="랜덤채팅을 통해서 익명의 유저와 대화해보세요!">
+    <link rel="icon" href="./icon/no_back.png" type="image/png">
+    <link rel="stylesheet" href="./css/main-style.css">
+    <link rel="stylesheet" href="./css/rand_chat-style.css">
+    <link rel="stylesheet" href="./css/navbar-style.css">
+</head>
+<body>
+
+    <!-- 전체 공통 상단 영역 -->
+    <header class="app-navbar">
+        <div class="navbar-left-cluster">
+            <button class="navbar-hamburger-btn" id="navbar-hamburger-btn" onclick="toggleMobileDrawer('left')" aria-label="메뉴 열기">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="brand" onclick="window.location.href='/index.html'">
+                <img src="./icon/no_back.png" alt="Undergarden Logo" class="brand-logo">
+                <span>Undergarden</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn" id="tab-rooms" onclick="window.location.href='/index.html'">채팅 채널</button>
+            <button class="tab-btn active-tab" id="tab-random" onclick="window.location.href='/rand-chat.html'">랜덤 채팅</button>
+            <button class="tab-btn" id="tab-random" onclick="window.location.href='/on-log.html'">온로그</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/board.html'">게시판</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/shop.html'">상점</button>
+        </nav>
+
+        <div class="navbar-right-cluster">
+            <!-- [수정] 로그인 상태가 동적으로 들어갈 인증 존 배치 -->
+            <div class="navbar-right-zone" id="navbar-auth-zone">
+                <button class="nav-login-btn" onclick="signInWithKakao()">로그인</button>
+            </div>
+            <button class="navbar-profile-btn" id="navbar-profile-btn" onclick="toggleMobileDrawer('right')" aria-label="프로필 열기">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 모바일에서 좌/우 드로어가 열렸을 때 뒤를 덮는 반투명 배경 (탭하면 닫힘) -->
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- 메인 컨테이너 (index.html과 동일한 3분할 비율 공간 유지) -->
+    <main class="app-stage">
+        
+        <!-- [좌측 영역] 확성기 -->
+        <aside class="stage-sidebar stage-sidebar-left" id="sidebar-left">
+            <div class="megaphone-panel">
+                <div class="megaphone-panel-header">
+                    <span class="megaphone-icon">📢</span>
+                    <span class="megaphone-title">확성기</span>
+                </div>
+
+                <div class="megaphone-message-list" id="megaphone-message-list">
+                    <p class="megaphone-empty-text">불러오는 중...</p>
+                </div>
+
+                <div class="megaphone-footer">
+                    <div class="megaphone-count-text" id="megaphone-count-text">불러오는 중...</div>
+                    <button class="action-btn megaphone-use-btn" id="megaphone-use-btn" disabled onclick="openMegaphoneModal()">사용하기</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- [중앙 영역] 랜덤 채팅 메인 본문 -->
+        <div class="stage-content">
+            <section id="view-random-chat" class="page-view active">
+                
+                <!-- 상태 1: 매칭 대기 및 시작 화면 (중앙 칸에 바로 위치) -->
+                <div id="state-start" class="chat-state-box">
+                    <div class="welcome-icon">⚡</div>
+                    <h3>낯선 유저와의 즉흥 소통</h3>
+                    <p>개인정보를 남기지 않고 언더가든의 유저와 즉시 연결됩니다.</p>
+                    <button class="action-btn start-match-btn" onclick="startRandomMatch()">매칭 시작하기</button>
+                </div>
+        
+                <!-- 상태 2: 매칭 중 로딩 화면 -->
+                <div id="state-loading" class="chat-state-box hidden">
+                    <div class="radar-scan"></div>
+                    <h3>상대방을 탐색 중입니다...</h3>
+                    <p>적절한 친구/유저 찾고 있습니다.</p>
+                    <button class="cancel-btn stop-match-btn" onclick="stopRandomMatch()">매칭 취소</button>
+                </div>
+        
+                <!-- 상태 3: 매칭 완료 및 채팅창 화면 (중앙 칸 전체를 꽉 채움) -->
+                <div id="state-chat" class="chat-wrapper-full hidden">
+                    <div class="overlay-header">
+                        <span id="chat-status-text">🟢 익명의 유저와 연결되었습니다.</span>
+                        <button class="close-btn" onclick="exitRandomChat()">연결 끊기</button>
+                    </div>
+                    <div class="chat-display" id="random-messages">
+                        <div class="system-notice">대화방이 생성되었습니다. 욕설이나 비방은 자제해 주세요.</div>
+                    </div>
+                    <div class="chat-input-bar">
+                        <label for="random-image-input" class="chat-image-btn" aria-label="사진 첨부">🖼️</label>
+                        <input type="file" id="random-image-input" accept="image/*" style="display:none;" onchange="handleRandomImageSelect(event)">
+                        <input type="text" id="random-input" placeholder="대화 내용을 입력하세요..." onkeypress="handleRandomKey(event)">
+                        <button class="action-btn" onclick="sendRandomMessage()">전송</button>
+                    </div>
+                </div>
+        
+            </section>
+        </div>
+
+        <!-- [우측 영역] 배너 -->
+        <aside class="stage-sidebar stage-sidebar-right" id="sidebar-right">
+            <div class="sidebar-banner">
+                <img src="./banner/banner_1.png" alt="배너">
+            </div>
+
+            <div class="sidebar-contact-footer">
+                <p class="sidebar-contact-text">버그 및 신고는 : <a href="mailto:nexushub031@gmail.com">nexushub031@gmail.com</a></p>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- 확성기 메시지 입력 모달 -->
+    <div class="pw-modal-overlay hidden" id="megaphone-modal-overlay">
+        <div class="pw-modal-box">
+            <h3>📢 확성기 사용</h3>
+            <textarea id="megaphone-modal-input" maxlength="200" rows="4" placeholder="모두에게 전달할 메시지를 입력하세요 (최대 200자)"></textarea>
+            <p class="megaphone-modal-hint">전송 시 확성기 티켓 1장이 소모되며, 취소할 수 없습니다.</p>
+            <div class="form-control-btns">
+                <button class="cancel-btn" onclick="closeMegaphoneModal()">취소</button>
+                <button class="action-btn" onclick="submitMegaphoneMessage()">전송</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- [수정] 스크립트 로드 순서 정렬 (SDK -> 공통 클라이언트 -> 개별 로직순) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-client.js"></script>
+    <script src="./js/notify.js"></script>
+    <script src="./js/responsive-nav.js"></script>
+    <script src="./js/rand_chat-logic.js"></script>
+</body>
+</html>

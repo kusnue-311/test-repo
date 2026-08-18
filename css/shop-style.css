@@ -1,0 +1,195 @@
+/* ==========================================================================
+   상점 (SHOP) 화면 스타일
+   ========================================================================== */
+
+.shop-loading-text,
+.shop-empty-text {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 40px 0;
+}
+
+/* 상단 잔액 표시 - 오른쪽에 가로로 긴 타원형 배지 */
+.gem-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #46e573;
+    color: #0f172a;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.gem-pill:hover {
+    background: #32cf5e;
+}
+
+.gem-icon {
+    width: 18px !important;
+    height: 18px !important;
+    object-fit: contain;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* 일일 출석체크 배너 */
+.checkin-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+}
+
+.checkin-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.checkin-desc {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.checkin-streak {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f97316;
+    margin-top: 6px;
+}
+
+.checkin-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* "Ticket" 타이틀 (상품 목록 위) */
+.shop-section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 4px 0 12px;
+}
+
+/* 상품 목록 - 가로 한 줄 스크롤 (마우스 휠로도 가로 이동 가능, shop-logic.js 참고) */
+.shop-item-grid {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding-top: 8px; /* overflow-x:auto가 overflow-y도 auto로 만들어버려서, 호버 시 위로 뜨는(-2px) 카드가 잘리는 것 방지 */
+    padding-bottom: 8px;
+    margin-bottom: 32px; /* 그리드 아래 여백 확보 (모바일에서 하단이 답답해 보이는 것 방지) */
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.shop-item-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.shop-item-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    transition: border-color 0.2s, transform 0.2s;
+    flex: 0 0 230px;
+    width: 230px;
+}
+
+.shop-item-card:hover {
+    border-color: #0f172a;
+    transform: translateY(-2px);
+}
+
+.shop-item-icon-img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    margin-bottom: 4px;
+}
+
+.shop-item-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.shop-item-desc {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+    min-height: 36px;
+}
+
+.shop-item-price {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.shop-item-owned {
+    font-size: 11px;
+    color: #94a3b8;
+    min-height: 14px;
+}
+
+.shop-buy-btn {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.shop-login-hint {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 24px;
+}
+
+/* 우측 사이드바 배너 */
+.sidebar-banner {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.sidebar-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+/* 모바일: 티켓 목록이 가로 한 줄로 바뀌면서 페이지 세로 길이가 짧아져
+   하단이 답답해 보이는 문제 방지 - 여백을 넉넉하게 확보 */
+@media (max-width: 860px) {
+    #shop-container {
+        padding-bottom: 160px;
+    }
+}

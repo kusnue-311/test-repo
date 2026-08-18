@@ -1,0 +1,10 @@
+name = "undergardenkr"
+main = "src/worker.js"
+compatibility_date = "2024-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 이 프로젝트의 모든 정적 파일(html/css/js/이미지 등)을 그대로 서빙하되,
+# src/worker.js 안에서 특정 경로(/imgbb-upload)만 가로채서 동적으로 처리함
+[assets]
+directory = "."
+binding = "ASSETS"

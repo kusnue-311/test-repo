@@ -1,0 +1,393 @@
+.app-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    padding: 0 24px;
+    background: #22c55e; /* 단색 초록 (기존 그라데이션 시작 색) */
+    box-shadow: 0 2px 10px rgba(21, 128, 61, 0.28);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* 좌측 클러스터: 햄버거 버튼 + 브랜드 로고를 함께 묶는 컨테이너
+   - 초록 배경 위에 흰색 알약(pill)으로 튀어나오게 처리 */
+.navbar-left-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px 6px 8px;
+    background-color: #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    z-index: 102; /* 중앙 탭에 안 묻히게 위로 올림 */
+    min-width: 0;
+}
+
+/* 브랜드 로고 및 텍스트 (왼쪽 고정) - 흰 알약 위라 다시 어두운 색으로 */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    min-width: 0;
+}
+
+.brand-logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.brand span {
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+}
+
+/* 
+   ★ 탭 메뉴 버튼 그룹: 진짜 화면 "정중앙" 정렬
+   좌우 요소 크기와 상관없이 전체 웹 화면 기준 50% 지점에 딱 꽂아버림
+*/
+.nav-tabs {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 101;
+
+    /* 로고와 동일한 흰 알약(pill) 스타일로 감싸기 */
+    background-color: #ffffff;
+    padding: 6px;
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.tab-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #64748b; /* 흰 알약 배경 위이므로 어두운 회색 텍스트로 전환 */
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+    color: #15803d;
+    background-color: #f0fdf4;
+}
+
+/* 활성화된 탭은 이제 배경 전체가 흰색이므로, 반대로 초록 배경으로 튀어나오게 처리 */
+.tab-btn.active-tab {
+    color: #ffffff;
+    background-color: #22c55e;
+    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.35);
+}
+
+.tab-btn.active-tab:hover {
+    color: #ffffff;
+    background-color: #22c55e;
+}
+
+/* 우측 클러스터: 로그인/유저 정보 영역 + 프로필 아이콘 버튼을 함께 묶는 컨테이너 */
+.navbar-right-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 102; /* 중앙 탭에 안 묻히게 위로 올림 */
+}
+
+/* 우측 접속자 카운터 (오른쪽 고정) - 초록 배경 위라 반투명 흰색 톤으로 */
+.user-counter {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    background-color: rgba(255, 255, 255, 0.16);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    z-index: 102; /* 중앙 탭에 안 묻히게 위로 올림 */
+}
+
+.user-counter span {
+    color: #dcfce7;
+}
+
+/* 내비게이션 바 우측 독립 레이아웃 구역 */
+.navbar-right-zone {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 102; /* 중앙 탭에 묻히지 않도록 정렬 */
+    
+    /* 오른쪽 끝에 완전히 붙지 않도록 적당한 여백(마진)을 확보 */
+    margin-right: 24px; 
+}
+
+/* 내비게이션 바 우측 독립 레이아웃 구역 */
+.navbar-right-zone {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 102;
+    margin-right: 120px; 
+}
+
+/* 우측 정렬된 로그인 버튼 커스텀 스타일 - 초록 배경 위 흰색 CTA로 확실하게 임팩트 */
+.nav-login-btn {
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #15803d;
+    background-color: #ffffff;
+    border: 1px solid #ffffff;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.nav-login-btn:hover {
+    background-color: #f0fdf4;
+    transform: translateY(-1px);
+}
+
+/* 로그인 상태일 때 표시되는 사용자 정보 영역 */
+.auth-user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-user-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    white-space: nowrap;
+}
+
+.auth-logout-btn {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #15803d;
+    border: 1px solid #ffffff;
+}
+
+.auth-logout-btn:hover {
+    background-color: #ffffff;
+}
+
+/* ==========================================================================
+   모바일 전용: 햄버거 버튼 (좌측 사이드바 드로어 열기) /
+   프로필 아이콘 버튼 (우측 사이드바 드로어 열기)
+   - 데스크탑에서는 숨겨두고, 아래 모바일 미디어쿼리에서만 노출
+   ========================================================================== */
+.navbar-hamburger-btn,
+.navbar-profile-btn {
+    display: none; /* 데스크탑 기본값: 숨김 */
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.navbar-hamburger-btn:hover {
+    background-color: #f1f5f9;
+}
+
+.navbar-profile-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* 햄버거(줄 3개) 대신 확성기 아이콘으로 표시.
+   기존 span 3개는 더 이상 그리지 않고(display:none),
+   버튼 자체에 CSS mask로 확성기 SVG를 올림 - 흰 알약 위라 다시 어두운 색으로 */
+.navbar-hamburger-btn span {
+    display: none;
+}
+
+.navbar-hamburger-btn::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    background-color: #0f172a;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M14.5 3.5 6.8 8H4a2 2 0 0 0-2 2v1.5a2 2 0 0 0 2 2h.2l.9 3.6a1.5 1.5 0 0 0 1.46 1.15h1.02a1.2 1.2 0 0 0 1.17-1.46l-.66-2.9 5.41 3.11a1 1 0 0 0 1.5-.87V4.37a1 1 0 0 0-1.5-.87z'/%3E%3Cpath stroke='black' stroke-width='1.5' stroke-linecap='round' fill='none' d='M17.5 8.2a4 4 0 0 1 0 6.6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M14.5 3.5 6.8 8H4a2 2 0 0 0-2 2v1.5a2 2 0 0 0 2 2h.2l.9 3.6a1.5 1.5 0 0 0 1.46 1.15h1.02a1.2 1.2 0 0 0 1.17-1.46l-.66-2.9 5.41 3.11a1 1 0 0 0 1.5-.87V4.37a1 1 0 0 0-1.5-.87z'/%3E%3Cpath stroke='black' stroke-width='1.5' stroke-linecap='round' fill='none' d='M17.5 8.2a4 4 0 0 1 0 6.6'/%3E%3C/svg%3E");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+.navbar-hamburger-btn:hover::before {
+    background-color: #1e293b;
+}
+
+.navbar-profile-btn svg {
+    width: 22px;
+    height: 22px;
+    color: #ffffff;
+}
+
+/* 좌우 드로어가 열렸을 때 뒤쪽을 덮는 반투명 배경 (탭하면 닫힘) */
+.mobile-drawer-backdrop {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    z-index: 150;
+}
+
+.mobile-drawer-backdrop.active {
+    display: block;
+}
+
+/* ==========================================================================
+   반응형 분기 — 화면이 줄어드는 동안은 여백/폭만 서서히 줄이다가,
+   860px 이하로 내려가면 좌우 영역을 햄버거 / 프로필 아이콘 버튼으로 전환
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+    .app-navbar {
+        padding: 0 16px;
+    }
+
+    .navbar-right-zone {
+        margin-right: 0;
+    }
+
+    .nav-tabs {
+        gap: 4px;
+    }
+
+    .tab-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 860px) {
+    /* 높이 고정을 풀고, 2줄(1줄: 로고/로그인/프로필, 2줄: 탭 메뉴)로 감싸지게 함 */
+    .app-navbar {
+        height: auto;
+        min-height: 60px;
+        padding: 8px 10px;
+        gap: 6px 6px;
+        flex-wrap: wrap;
+        align-content: flex-start;
+    }
+
+    /* 1줄: 좌측(햄버거+브랜드) / 우측(로그인+프로필) — DOM 순서 그대로 두고
+       order로만 제어해서 nav-tabs가 확실히 2번째 줄 전체를 차지하게 만듦 */
+    .navbar-left-cluster {
+        order: 1;
+        background: none;
+        box-shadow: none;
+        padding: 0;
+        gap: 8px;
+    }
+
+    /* 흰 알약은 로고 영역에만 적용, 확성기 버튼은 초록 배경 위에 그대로 노출 */
+    .brand {
+        background-color: #ffffff;
+        padding: 6px 14px 6px 10px;
+        border-radius: 999px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 확성기 버튼이 이제 초록 배경 위에 놓이므로 아이콘을 흰색으로 전환 */
+    .navbar-hamburger-btn::before {
+        background-color: #ffffff;
+    }
+
+    .navbar-hamburger-btn:hover {
+        background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .navbar-hamburger-btn:hover::before {
+        background-color: #ffffff;
+    }
+
+    .navbar-right-cluster {
+        order: 2;
+    }
+
+    /* 모바일에서도 로고 문구 유지 (기존엔 숨겼었음) */
+    .brand span {
+        display: inline;
+        font-size: 15px;
+    }
+
+    .nav-login-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    .auth-user-name {
+        display: none;
+    }
+
+    .navbar-hamburger-btn,
+    .navbar-profile-btn {
+        display: flex;
+    }
+
+    /* 2줄: 탭 메뉴가 전체 너비를 차지하며 항상 새 줄로 내려감 */
+    .nav-tabs {
+        order: 3;
+        position: static;
+        left: auto;
+        transform: none;
+        flex: 0 0 100%;
+        width: 100%;
+        min-width: 0;
+        /* 데스크탑용 height:100%가 가변 높이 navbar와 만나면 계산이 깨져서
+           아래 border-bottom 구분선과 겹쳐 보이는 문제가 생김 → 명시적으로 풀어줌 */
+        height: auto;
+        /* 5개 탭이 다 들어갈 땐 가운데 정렬, 화면이 더 좁아 넘칠 땐 자동으로 좌측부터 스크롤 */
+        justify-content: center;
+        overflow-x: auto;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 400px) {
+    .nav-login-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+}

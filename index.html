@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>언더가든 - 커뮤니티는 언제나 언더가든!!</title>
+    <meta name="description" content="대한민국의 커뮤니티는 언제나 언더가든! 언더가든에서 방채팅, 랜덤채팅을 무료로 즐겨보세요!">
+    <link rel="icon" href="./icon/no_back.png" type="image/png">
+    <link rel="stylesheet" href="./css/main-style.css">
+    <link rel="stylesheet" href="./css/navbar-style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta name="monetag" content="8312690d1fdbf08b9e97dcfa84771546">
+</head>
+<body>
+
+    <!-- 전체 공통 상단 영역 -->
+    <header class="app-navbar">
+        <div class="navbar-left-cluster">
+            <button class="navbar-hamburger-btn" id="navbar-hamburger-btn" onclick="toggleMobileDrawer('left')" aria-label="메뉴 열기">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="brand" onclick="window.location.href='/index.html'">
+                <img src="./icon/no_back.png" alt="Undergarden Logo" class="brand-logo">
+                <span>Undergarden</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active-tab" id="tab-rooms" onclick="window.location.href='/index.html'">채팅 채널</button>
+            <button class="tab-btn" id="tab-random" onclick="window.location.href='/rand-chat.html'">랜덤 채팅</button>
+            <button class="tab-btn" id="tab-random" onclick="window.location.href='/on-log.html'">온로그</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/board.html'">게시판</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/shop.html'">상점</button>
+        </nav>
+
+        <div class="navbar-right-cluster">
+            <div class="navbar-right-zone auth-pending" id="navbar-auth-zone">
+                <button class="nav-login-btn" onclick="window.location.href='/login.html'">로그인</button>
+            </div>
+            <button class="navbar-profile-btn" id="navbar-profile-btn" onclick="toggleMobileDrawer('right')" aria-label="프로필 열기">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 모바일에서 좌/우 드로어가 열렸을 때 뒤를 덮는 반투명 배경 (탭하면 닫힘) -->
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- 메인 컨테이너 -->
+    <main class="app-stage">
+        
+        <!-- [좌측 영역] 확성기 -->
+        <aside class="stage-sidebar stage-sidebar-left" id="sidebar-left">
+            <!-- 채팅방에 입장해 있을 때만 표시되는 방 인원 리스트 (확성기보다 위쪽에 표시됨) -->
+            <div class="room-participant-panel hidden" id="room-participant-panel">
+                <div class="room-participant-header">
+                    <span class="room-participant-icon">👥</span>
+                    <span class="room-participant-title">방 인원</span>
+                    <span class="room-participant-count-pill"><span id="room-participant-count">0</span> / <span id="room-participant-max">-</span></span>
+                </div>
+                <div class="room-participant-list" id="room-participant-list">
+                    <p class="room-participant-empty">불러오는 중...</p>
+                </div>
+            </div>
+
+            <div class="megaphone-panel">
+                <div class="megaphone-panel-header">
+                    <span class="megaphone-icon">📢</span>
+                    <span class="megaphone-title">확성기</span>
+                </div>
+
+                <div class="megaphone-message-list" id="megaphone-message-list">
+                    <p class="megaphone-empty-text">불러오는 중...</p>
+                </div>
+
+                <div class="megaphone-footer">
+                    <div class="megaphone-count-text" id="megaphone-count-text">불러오는 중...</div>
+                    <button class="action-btn megaphone-use-btn" id="megaphone-use-btn" disabled onclick="openMegaphoneModal()">사용하기</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- [중앙 영역] 메인 콘텐츠 화면 -->
+        <div class="stage-content">
+            <!-- [VIEW 2] 채팅 채널 화면 -->
+            <section id="view-rooms" class="page-view active">
+                <div class="view-header">
+                    <h2 id="view-header-title">채팅방 개설 및 접속</h2>
+                    <div class="room-creator">
+                        <button class="action-btn create-room-btn" id="room-header-action-btn" onclick="showRoomCreateForm()">개설하기</button>
+                    </div>
+                </div>
+                
+                <div class="channel-layout">
+                    <div class="room-list-wrapper" id="room-list-wrapper">
+                        <table class="room-list-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 13%">지역</th>
+                                    <th style="width: 37%">방 제목</th>
+                                    <th style="width: 13%">인원수</th>
+                                    <th style="width: 13%">방장</th>
+                                    <th style="width: 12%">나이</th>
+                                    <th style="width: 12%">성별</th>
+                                </tr>
+                            </thead>
+                            <tbody id="room-list-container">
+                                <!-- JS 데이터가 여기에 행(tr)으로 꽂힙니다 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 방 만들기 폼: 개설하기 버튼을 누르면 목록 대신 여기가 표시됩니다 -->
+                    <div class="room-create-form hidden" id="room-create-form">
+                        <div class="board-form-box">
+                            <input type="text" id="new-room-title" placeholder="방 제목을 입력하세요" maxlength="40">
+                            <input type="number" 
+                                   id="new-room-maxcount" 
+                                   placeholder="최대 인원수" 
+                                   min="2" 
+                                   max="50" 
+                                   value="8"
+                                   onkeydown="return ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.key) || /[0-9]/.test(event.key)">
+
+                            <label class="pw-check-label">
+                                <input type="checkbox" id="new-room-pw-toggle" onchange="togglePasswordField()">
+                                비밀번호로 잠그기
+                            </label>
+                            <input type="password" id="new-room-password" class="hidden" placeholder="비밀번호 입력" maxlength="20">
+
+                            <div class="form-control-btns">
+                                <button class="cancel-btn" onclick="cancelRoomCreate()">취소</button>
+                                <button class="action-btn create-room-btn" onclick="submitRoomCreate()">만들기</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 특정 방에 접속했을 때만 열리는 전체 화면 레이어 채팅창 -->
+                    <div class="channel-chat-overlay hidden" id="room-chat-box">
+                        <!-- 모바일에서는 이 채팅창이 화면 전체를 덮으면서 바깥의 .view-header(제목/나가기 버튼)가
+                             가려지므로, 그때만 보이는 자체 헤더 (데스크탑에서는 CSS로 숨김) -->
+                        <div class="overlay-header" id="room-overlay-header">
+                            <span id="room-overlay-title"></span>
+                            <button class="close-btn" onclick="exitChatRoom()">나가기</button>
+                        </div>
+                        <div class="chat-display" id="room-messages"></div>
+                        <div class="chat-input-bar">
+                            <label for="room-image-input" class="chat-image-btn" aria-label="사진 첨부">🖼️</label>
+                            <input type="file" id="room-image-input" accept="image/*" style="display:none;" onchange="handleRoomImageSelect(event)">
+                            <input type="text" id="room-input" placeholder="방 참여자들과 대화하기..." onkeypress="handleKey(event, 'room')">
+                            <button onclick="sendRoomMessage()">전송</button>
+                        </div>
+                    </div>
+
+                    <!-- 방 목록만 새로 불러오는 새로고침 버튼 (페이지 새로고침 아님, 우측 하단 고정) -->
+                    <button class="room-list-refresh-btn" id="room-list-refresh-btn" onclick="refreshRoomList()" aria-label="채팅방 목록 새로고침" title="목록 새로고침">
+                        <svg class="room-list-refresh-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.6M4 8.6V4M4 8.6H8.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M4 13a8 8 0 0 0 13.7 4.7L20 15.4M20 15.4V20M20 15.4H15.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+
+                    <!-- 비밀번호 방 입장 시 뜨는 확인 모달 (검증은 supabase RPC에서 처리) -->
+                    <div class="pw-modal-overlay hidden" id="pw-modal-overlay">
+                        <div class="pw-modal-box">
+                            <h3>비밀번호 입력</h3>
+                            <input type="password" id="pw-modal-input" placeholder="방 비밀번호" maxlength="20" onkeypress="handleKey(event, 'pwmodal')">
+                            <p class="pw-error hidden" id="pw-modal-error">비밀번호가 일치하지 않습니다.</p>
+                            <div class="form-control-btns">
+                                <button class="cancel-btn" onclick="closePasswordModal()">취소</button>
+                                <button class="action-btn" onclick="confirmRoomPassword()">입장</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- [우측 영역] 나중에 쓸 공간 -->
+        <aside class="stage-sidebar stage-sidebar-right" id="sidebar-right">
+            <div class="profile-box auth-pending" id="profile-box">
+                <h3 class="profile-title">내 프로필</h3>
+        
+                <div class="profile-field">
+                    <label for="profile-nickname">닉네임</label>
+                    <input type="text" id="profile-nickname" maxlength="20" placeholder="닉네임" disabled>
+                </div>
+                <p class="profile-nickname-hint hidden" id="profile-nickname-hint">닉네임은 3일에 한 번만 변경 가능해요!</p>
+                <div class="profile-field">
+                    <label for="profile-age">나이</label>
+                    <input type="number" id="profile-age" min="1" max="120" placeholder="나이" disabled>
+                </div>
+                <div class="profile-field">
+                    <label for="profile-gender">성별</label>
+                    <select id="profile-gender" disabled>
+                        <option value="">선택 안함</option>
+                        <option value="male">남성</option>
+                        <option value="female">여성</option>
+                    </select>
+                </div>
+                <div class="profile-field">
+                    <label for="profile-region">지역</label>
+                    <input type="text" id="profile-region" maxlength="20" placeholder="지역" disabled>
+                </div>
+        
+                <button class="action-btn profile-save-btn" onclick="submitProfileSave()" disabled>저장</button>
+                <p class="profile-saved-msg hidden" id="profile-saved-msg">저장되었습니다.</p>
+                <p class="profile-guest-msg hidden" id="profile-guest-msg">로그인 후 이용 가능합니다.</p>
+            </div>
+
+            <div class="sidebar-contact-footer">
+                <p class="sidebar-contact-text">버그 및 신고는 : <a href="mailto:nexushub031@gmail.com">nexushub031@gmail.com</a></p>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- 확성기 메시지 입력 모달 -->
+    <div class="pw-modal-overlay hidden" id="megaphone-modal-overlay">
+        <div class="pw-modal-box">
+            <h3>📢 확성기 사용</h3>
+            <textarea id="megaphone-modal-input" maxlength="200" rows="4" placeholder="모두에게 전달할 메시지를 입력하세요 (최대 200자)"></textarea>
+            <p class="megaphone-modal-hint">전송 시 확성기 티켓 1장이 소모되며, 취소할 수 없습니다.</p>
+            <div class="form-control-btns">
+                <button class="cancel-btn" onclick="closeMegaphoneModal()">취소</button>
+                <button class="action-btn" onclick="submitMegaphoneMessage()">전송</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/supabase-client.js"></script>
+    <script src="./js/notify.js"></script>
+    <script src="./js/profile-widget.js"></script>
+    <script src="./js/responsive-nav.js"></script>
+    <script src="./js/main-logic.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* 온로그 정보 텍스트 */
+.log-info-text {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* 글쓰기 상자 */
+.log-write-container {
+    margin-bottom: 30px;
+}
+
+.log-write-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.log-write-box textarea {
+    width: 100%;
+    height: 80px;
+    border: none;
+    resize: none;
+    font-size: 14px;
+    outline: none;
+    padding: 0;
+}
+
+.log-write-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 12px;
+}
+
+/* 사진 업로드 라벨 버튼 */
+.image-upload-btn {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.image-upload-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+/* 이미지 미리보기 */
+#image-preview-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+    border: 1px solid #cbd5e1;
+}
+
+#image-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.remove-preview-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.7);
+    color: #ffffff;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 타임라인 피드 카드 */
+.log-feed-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.log-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.log-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.log-author-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.log-author {
+    font-weight: 800;
+    color: #0f172a;
+    font-size: 14px;
+}
+
+.log-author-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.log-date {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.log-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #334155;
+    white-space: pre-wrap;
+}
+
+/* 게시물 본문 내부 이미지 */
+.log-image-box {
+    margin-top: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    max-height: 400px;
+}
+
+.log-image-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 무한 스크롤 로딩/종료 상태 텍스트 */
+.log-feed-status {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 16px 0;
+}
+
+/* 무한 스크롤 감지용 (화면엔 안 보이지만 레이아웃 상 존재해야 함) */
+#log-feed-sentinel {
+    height: 1px;
+}
+
+/* [버그 수정] 모바일에서 온로그 글쓰기 textarea 포커스 시 자동 확대 방지.
+   main-style.css가 max-width:860px 구간에서 input/textarea를 16px로 강제하지만,
+   위쪽의 .log-write-box textarea(14px)가 선택자 우선순위가 더 높아 그 규칙을 덮어써서
+   실제로는 계속 14px로 렌더링되어 iOS/모바일 크롬에서 확대가 발생했음.
+   같은 구간에서 다시 16px로 override. */
+@media (max-width: 860px) {
+    .log-write-box textarea {
+        font-size: 16px;
+    }
+}

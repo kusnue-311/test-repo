@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 - 언더가든</title>
+    <meta name="description" content="대한민국의 커뮤니티는 언제나 언더가든! 언더가든에서 방채팅, 랜덤채팅을 무료로 즐겨보세요!">
+    <link rel="icon" href="./icon/no_back.png" type="image/png">
+    <link rel="stylesheet" href="./css/main-style.css">
+    <link rel="stylesheet" href="./css/navbar-style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* login.html 전용 - 가운데 로그인 박스 */
+        .login-stage-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .login-box .login-logo {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 8px;
+        }
+
+        .login-box h2 {
+            margin: 0 0 4px 0;
+        }
+
+        .login-box .login-sub {
+            margin: 0 0 24px 0;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        .login-provider-btns {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .login-provider-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-provider-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .kakao-login-btn {
+            background-color: #FEE500;
+            color: #191919;
+        }
+
+        .google-login-btn {
+            background-color: #ffffff;
+            color: #191919;
+            border: 1px solid #dadce0;
+        }
+
+        .login-back-link {
+            margin-top: 28px;
+            font-size: 0.85rem;
+            opacity: 0.6;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* 좌우 사이드바 배너 (rand_chat-style.css의 .sidebar-banner와 동일) */
+        .sidebar-banner {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .sidebar-banner img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 전체 공통 상단 영역 (index.html과 동일) -->
+    <header class="app-navbar">
+        <div class="navbar-left-cluster">
+            <button class="navbar-hamburger-btn" id="navbar-hamburger-btn" onclick="toggleMobileDrawer('left')" aria-label="메뉴 열기">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="brand" onclick="window.location.href='/index.html'">
+                <img src="./icon/no_back.png" alt="Undergarden Logo" class="brand-logo">
+                <span>Undergarden</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn" id="tab-rooms" onclick="window.location.href='/index.html'">채팅 채널</button>
+            <button class="tab-btn" id="tab-random" onclick="window.location.href='/rand-chat.html'">랜덤 채팅</button>
+            <button class="tab-btn" id="tab-random" onclick="window.location.href='/on-log.html'">온로그</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/board.html'">게시판</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/shop.html'">상점</button>
+        </nav>
+
+        <div class="navbar-right-cluster">
+            <div class="navbar-right-zone auth-pending" id="navbar-auth-zone">
+                <button class="nav-login-btn" onclick="window.location.href='/login.html'">로그인</button>
+            </div>
+            <button class="navbar-profile-btn" id="navbar-profile-btn" onclick="toggleMobileDrawer('right')" aria-label="프로필 열기">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 모바일에서 좌/우 드로어가 열렸을 때 뒤를 덮는 반투명 배경 (탭하면 닫힘) -->
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- 메인 컨테이너 (index.html과 동일한 3단 레이아웃 유지) -->
+    <main class="app-stage">
+
+        <!-- [좌측 영역] index.html과 동일 -->
+        <aside class="stage-sidebar stage-sidebar-left">
+            <div class="sidebar-banner">
+                <img src="./banner/banner_1.png" alt="배너">
+            </div>
+        </aside>
+
+        <!-- [중앙 영역] 로그인 박스 -->
+        <div class="stage-content login-stage-content">
+            <div class="login-box">
+                <img src="./icon/no_back.png" alt="Undergarden Logo" class="login-logo">
+                <h2>로그인</h2>
+                <p class="login-sub">간편하게 소셜 계정으로 로그인하세요</p>
+
+                <div class="login-provider-btns">
+                    <button class="login-provider-btn kakao-login-btn" onclick="signInWithKakao()">
+                        <img src="./icon/kakao-logo.png" alt="Kakao Logo">
+                        <span>카카오톡으로 로그인</span>
+                    </button>
+                    <button class="login-provider-btn google-login-btn" onclick="signInWithGoogle()">
+                        <img src="./icon/google-logo.png" alt="Google Logo">
+                        <span>Google 계정으로 로그인</span>
+                    </button>
+                </div>
+
+                <span class="login-back-link" onclick="window.location.href='/index.html'">메인으로 돌아가기</span>
+            </div>
+        </div>
+
+        <!-- [우측 영역] index.html과 동일한 자리(레이아웃 통일용, 내용 없음) -->
+        <aside class="stage-sidebar stage-sidebar-right">
+            <div class="sidebar-banner">
+                <img src="./banner/banner_1.png" alt="배너">
+            </div>
+        </aside>
+
+    </main>
+
+    <script src="./js/supabase-client.js"></script>
+    <script src="./js/responsive-nav.js"></script>
+    <script>
+        // 이미 로그인된 상태로 /login.html에 들어오면 바로 메인으로 이동
+        supabaseClient.auth.getSession().then(({ data }) => {
+            if (data?.session) {
+                window.location.href = '/index.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.git
+.git/**
+.wrangler
+.wrangler/**
+src
+src/**
+wrangler.toml
+functions
+functions/**

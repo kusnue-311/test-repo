@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <!-- 메인 페이지 (가장 중요) -->
+    <url>
+        <loc>https://undergarden.kr/</loc>
+        <lastmod>2026-07-31</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+    </url>
+    
+    <!-- 랜덤 채팅 페이지 -->
+    <url>
+        <loc>https://undergarden.kr/rand-chat</loc>
+        <lastmod>2026-07-30</lastmod>
+        <changefreq>hourly</changefreq>
+        <priority>1.0</priority>
+    </url>
+
+        <!-- 온로그 게시판 -->
+    <url>
+        <loc>https://undergarden.kr/on-log</loc>
+        <lastmod>2026-07-31</lastmod>
+        <changefreq>always</changefreq>
+        <priority>0.8</priority>
+    </url>
+  
+    <!-- 커뮤니티 자유게시판 -->
+    <url>
+        <loc>https://undergarden.kr/board</loc>
+        <lastmod>2026-07-31</lastmod>
+        <changefreq>always</changefreq>
+        <priority>0.7</priority>
+    </url>
+    
+    <!-- 상점 -->
+    <url>
+        <loc>https://undergarden.kr/shop</loc>
+        <lastmod>2026-07-31</lastmod>
+        <changefreq>always</changefreq>
+        <priority>0.8</priority>
+    </url>
+</urlset>

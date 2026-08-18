@@ -1,0 +1,1260 @@
+/* 범용 초기화 및 폰트 세팅 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-color: #cbd5e1; /* 기존 #f8fafc에서 확실하게 진한 회색으로 변경 */
+    color: #334155;
+    overflow: hidden;
+}
+
+/* 개설하기 버튼 커스텀 컬러 스타일 */
+.room-creator .action-btn.create-room-btn {
+    background-color: #46e573 !important;
+    color: #0f172a !important;
+    border: 1px solid #32cf5e;
+    transition: background 0.2s;
+}
+
+.room-creator .action-btn.create-room-btn:hover {
+    background-color: #32cf5e !important;
+}
+
+/* 메인 무대 영역 (3분할 레이아웃 구조) */
+.app-stage {
+    flex: 1;
+    display: flex;
+    justify-content: center; 
+    overflow: hidden;
+    background-color: #cbd5e1; /* 바디와 색상을 맞춰서 자연스럽게 연결 */
+    width: 100%;
+    padding: 0 40px;         
+}
+
+/* 중앙 메인 콘텐츠 컨테이너 */
+.stage-content {
+    width: 880px;       /* 가장 단정하고 몰입감 있는 너비로 세팅 */
+    min-width: 720px;
+    padding: 30px 24px; 
+    overflow-y: auto;
+    background: #ffffff; 
+}
+
+/* 양옆 나중에 사용할 사이드바 공통 설정 */
+.stage-sidebar {
+    width: 240px;       /* 나중에 기능 넣기 딱 좋은 240px 크기로 세팅 */
+    min-width: 240px;
+    background: #ffffff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+/* 좌측 사이드바: 오른쪽에 세로 구분선 */
+.stage-sidebar-left {
+    border-right: 1px solid #e2e8f0;
+}
+
+/* 우측 사이드바: 왼쪽에 세로 구분선 */
+.stage-sidebar-right {
+    border-left: 1px solid #e2e8f0;
+}
+
+/* 사이드바 내부 임시 가이드 텍스트 */
+.placeholder-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: 2px dashed #f1f5f9;
+    border-radius: 6px;
+}
+
+/* 개별 뷰 기본 제어 */
+.page-view {
+    display: none;
+    width: 100%;
+}
+
+.page-view.active {
+    display: block;
+}
+
+/* 개별 뷰 공통 헤더 */
+.view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 24px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #0f172a;
+    width: 100%; 
+}
+
+.view-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+/* 홈 선택 카드 메뉴 스타일 */
+.welcome-box {
+    text-align: center;
+    margin: 40px 0;
+}
+.welcome-box h2 { font-size: 24px; margin-bottom: 8px; font-weight: 800;}
+.welcome-box p { color: #64748b; font-size: 14px; }
+
+.menu-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.menu-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    border-color: #0f172a;
+}
+
+.card-icon {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    color: #475569;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.card-desc {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+/* 입/출력 컴포넌트 기본 디자인 */
+input[type="text"], input[type="number"], textarea {
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus, textarea:focus {
+    border-color: #0f172a;
+}
+
+/* 일반 버튼 정의 */
+button {
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+.action-btn { background: #0f172a; color: #ffffff; }
+.action-btn:hover { background: #1e293b; }
+.cancel-btn { background: #e2e8f0; color: #475569; }
+.cancel-btn:hover { background: #cbd5e1; }
+
+button:disabled {
+    background: #cbd5e1 !important;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* 1:1 독립형 채팅창 구조 */
+.chat-wrapper {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    height: 550px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-display {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 4px; /* 기본 간격은 좁게 두고, 발신자가 바뀔 때만 margin-top으로 간격을 더 벌림 */
+}
+
+/* 발신자가 바뀌는(=이름이 새로 뜨는) 메시지는 위쪽 간격을 더 벌려서 그룹을 구분 */
+.chat-bubble-me,
+.chat-bubble-other {
+    margin-top: 8px;
+}
+
+.chat-bubble-me:first-child,
+.chat-bubble-other:first-child {
+    margin-top: 0;
+}
+
+/* 같은 사람이 연속으로 보낸 메시지끼리는 간격을 좁게(gap 4px만 적용) */
+.chat-bubble-me.consecutive,
+.chat-bubble-other.consecutive {
+    margin-top: 0;
+}
+
+.chat-input-bar {
+    padding: 16px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input-bar input { flex: 1; }
+
+/* 채팅방 사진 첨부 버튼 (label로 만든 파일 입력 트리거) */
+.chat-image-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    transition: background-color 0.2s ease;
+}
+
+.chat-image-btn:hover {
+    background: #e2e8f0;
+}
+
+/* 채팅 버블 안에 들어가는 전송된 이미지 */
+.chat-image-content {
+    display: inline-block;
+    max-width: 320px;
+    max-height: 380px;
+    border-radius: 12px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+/* 대화 텍스트 형태 */
+.system-notice { text-align: center; color: #64748b; font-size: 13px; margin: 5px 0; white-space: pre-line; }
+
+/* 나에게만 보이는 명령어 안내/오류/차단 결과 (서버에 저장되지 않는 로컬 전용) */
+.command-notice-private {
+    text-align: left;
+    white-space: pre-line;
+    background: #f1f5f9;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 6px auto;
+    max-width: 82%;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+/* 모두에게 보이는 명령어 실행 결과 (실제 채팅 메시지로 저장되어 방 전체에 공개됨)
+   -> chat-bubble-me/other와 똑같은 방식: 바깥 wrapper는 폭 100%에 text-align으로
+      좌/우를 정하고, 안쪽 inline-block 카드가 내용 크기만큼만 그 방향에 붙어서 뜸 */
+.command-result-row.mine { text-align: right; }
+.command-result-row.other { text-align: left; }
+.command-result-row { margin-top: 8px; }
+.command-result-row:first-child { margin-top: 0; }
+
+.command-result-card {
+    display: inline-block;
+    text-align: left;
+    box-sizing: border-box;
+    max-width: 70%;
+    min-width: 190px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    word-break: break-word;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--cmd-accent, #94a3b8);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.command-result-row.mine .command-result-card {
+    border-top-right-radius: 3px;
+}
+
+.command-result-row.other .command-result-card {
+    border-top-left-radius: 3px;
+}
+
+/* 채팅 말풍선과 동일한 방식으로, 닉네임을 박스 "위"에 표시 */
+.command-result-sender-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-bottom: 3px;
+    margin-left: 2px;
+}
+
+.command-result-row.mine .command-result-sender-name {
+    margin-left: 0;
+    margin-right: 2px;
+    text-align: right;
+}
+
+/* 박스 안 첫 줄: 명령어별 결과 제목 (예: 🤑 도박 성공!) */
+.command-result-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--cmd-accent, #475569);
+    margin-bottom: 6px;
+}
+
+/* 제목 아래 상세 내역 줄들 */
+.command-result-detail-line {
+    font-size: 12.5px;
+    color: #475569;
+    padding: 3px 0;
+}
+
+.command-result-detail-line + .command-result-detail-line {
+    border-top: 1px dashed #e2e8f0;
+}
+
+/* 명령어 종류별 강조 색상 (박스 왼쪽 테두리 + 제목 색) */
+.cmd-theme-balance      { --cmd-accent: #0ea5e9; }
+.cmd-theme-gamble-win   { --cmd-accent: #16a34a; }
+.cmd-theme-gamble-lose  { --cmd-accent: #dc2626; }
+.cmd-theme-checkin      { --cmd-accent: #d97706; }
+.cmd-theme-checkin-info { --cmd-accent: #64748b; }
+.cmd-theme-lotto        { --cmd-accent: #059669; }
+.cmd-theme-room-rank    { --cmd-accent: #eab308; }
+.cmd-theme-global-rank  { --cmd-accent: #0d9488; }
+.cmd-theme-deposit      { --cmd-accent: #2563eb; }
+.cmd-theme-withdraw     { --cmd-accent: #ea580c; }
+.cmd-theme-transfer     { --cmd-accent: #a855f7; }
+.cmd-theme-default      { --cmd-accent: #64748b; }
+.chat-bubble-me { text-align: right; }
+.chat-bubble-me span { display: inline-block; background: #e2e8f0; padding: 7px 12px; border-radius: 14px 14px 3px 14px; font-size: 13px; line-height: 1.4; max-width: 60%; text-align: left; word-break: break-word;}
+.chat-bubble-other { text-align: left; }
+.chat-bubble-other span { display: inline-block; background: #ffffff; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); padding: 7px 12px; border-radius: 14px 14px 14px 3px; font-size: 13px; line-height: 1.4; max-width: 60%; word-break: break-word; }
+
+.chat-sender-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-bottom: 3px;
+    margin-left: 2px;
+}
+
+/* 채널 컨트롤 영역 */
+.room-creator { display: flex; gap: 8px; }
+.room-creator input { width: 220px; }
+
+/* 채팅 채널 화면은 stage-content가 가진 실제 남은 높이만큼 꽉 채우도록 flex 컬럼으로 전환.
+   이렇게 해야 채널 목록(최대 400px)보다 화면이 큰 경우에도 그 아래 공간이
+   channel-layout 소유가 되어, 새로고침 버튼이 화면 크기에 맞게 실제 화면 하단에 붙는다. */
+#view-rooms.page-view.active {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.channel-layout {
+    position: relative;
+    flex: 1;            /* 남은 세로 공간을 전부 차지 → 화면 크기에 따라 동적으로 늘어남/줄어듦 */
+    min-height: 400px;  /* 화면이 아주 작을 때를 위한 최소 보장 높이 */
+}
+
+/* 채팅방 목록 새로고침 버튼 (중앙 섹션 우측 하단에 고정, 목록만 다시 불러옴) */
+.room-list-refresh-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    z-index: 10;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.room-list-refresh-btn:hover {
+    background: #f1f5f9;
+}
+
+.room-list-refresh-btn:active {
+    transform: scale(0.94);
+}
+
+.room-list-refresh-btn:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.room-list-refresh-icon {
+    width: 28px;
+    height: 28px;
+}
+
+/* 새로고침 중일 때 아이콘이 한 바퀴 회전하는 로딩 표시 */
+.room-list-refresh-btn.is-refreshing .room-list-refresh-icon {
+    animation: room-list-refresh-spin 0.6s linear infinite;
+}
+
+@keyframes room-list-refresh-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 방 만들기 폼이 열려있거나 채팅방에 접속 중일 때는 목록 새로고침 버튼을 숨김 */
+.channel-layout:has(.room-create-form:not(.hidden)) .room-list-refresh-btn,
+.channel-layout:has(.channel-chat-overlay:not(.hidden)) .room-list-refresh-btn {
+    display: none;
+}
+
+/* 채널 표 리스트 목록 스타일 (너비 가로 축소 및 세로 압축형) */
+.room-list-wrapper {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    width: 100%; 
+    max-height: 400px;   /* 줄어든 가로 폭에 맞춰 세로 높이도 400px로 황금비율 보정 */
+    overflow-y: auto;
+}
+
+.room-list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+}
+
+.room-list-table th {
+    background: #f1f5f9;
+    padding: 8px 18px;
+    font-weight: 700;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.room-list-row {
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.room-list-row td {
+    padding: 9px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.room-list-row:hover td {
+    background: #f8fafc;
+}
+
+/* 방 제목 강조 */
+.room-list-row .room-title {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* 방 번호 색상 다운 */
+.room-list-row .room-id {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.status-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+}
+
+.room-list-row:hover .status-tag {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+}
+
+/* 활성화된 룸 내부 진입 화면 (레이어 형태 덮어씌우기) */
+.channel-chat-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 550px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+/* 채팅창 내부 자체 헤더 - 데스크탑에서는 바깥 .view-header가 제목/나가기를
+   담당하므로 기본적으로 숨겨두고, 모바일 미디어쿼리에서만 노출시킴 */
+.channel-chat-overlay .overlay-header {
+    display: none;
+}
+.overlay-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+}
+.close-btn { background: #ef4444; color: white; padding: 6px 12px; font-size: 12px; }
+
+/* 게시판 컴포넌트 구조 */
+.board-list-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    font-size: 14px;
+}
+.board-list-table th { background: #f1f5f9; padding: 14px 10px; font-weight: 700; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.board-list-table td { padding: 14px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+.board-list-table tr:hover td { background: #f8fafc; }
+
+.board-form-box { display: flex; flex-direction: column; gap: 12px; background: #ffffff; padding: 20px; border: 1px solid #e2e8f0; border-radius: 6px; }
+.form-control-btns { display: flex; justify-content: flex-end; gap: 10px; }
+
+.board-detail-box { background: #ffffff; padding: 30px; border: 1px solid #e2e8f0; border-radius: 6px; }
+.board-detail-box h3 { font-size: 18px; font-weight: 800; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 20px; }
+.detail-text { min-height: 200px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; color: #475569; margin-bottom: 25px; }
+
+/* 방 만들기 폼 (방 리스트 자리에 대체 표시됨) */
+.room-create-form { width: 100%; }
+.room-create-form .board-form-box {
+    max-width: 420px;
+    margin: 40px auto;
+}
+
+.pw-check-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #475569;
+    cursor: pointer;
+    user-select: none;
+}
+.pw-check-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* 비밀번호 방 입장용 확인 모달 */
+.pw-modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300; /* 확성기/프로필 드로어(200)와 채팅방 화면보다 항상 위에 오도록 */
+}
+.pw-modal-box {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 24px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+.pw-modal-box h3 {
+    font-size: 16px;
+    font-weight: 800;
+}
+.pw-error {
+    color: #ef4444;
+    font-size: 13px;
+    margin-top: -6px;
+}
+
+/* 비밀번호 잠금방 표시 */
+.room-lock-icon {
+    margin-right: 4px;
+}
+
+/* 유틸리티 제어 클래스 */
+.hidden { display: none !important; }
+
+input[type="text"], input[type="number"], input[type="password"], textarea {
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    width: 100%; /* 너비를 꽉 차게 설정하여 폼 안에서 단정하게 배치되도록 함 */
+}
+
+/* 프로필 박스 */
+.profile-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;          /* 필드 사이 간격 축소 */
+}
+
+.profile-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 2px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    width: 40px;        /* 라벨 폭 고정해서 입력창들이 세로로 줄맞춰지게 */
+    flex-shrink: 0;
+}
+
+
+.profile-field input,
+.profile-field select {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #ffffff;
+    outline: none;
+}
+
+.profile-field input {
+    line-height: 32px;
+}
+
+.profile-field select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><polygon points='0,0 10,0 5,6' fill='%2364748b'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 26px;
+}
+
+.profile-field input:focus,
+.profile-field select:focus {
+    border-color: #0f172a;
+}
+
+/* 닉네임 3일 제한 등으로 입력이 잠겼을 때 회색으로 표시 */
+.profile-field input:disabled,
+.profile-field select:disabled {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.profile-nickname-hint {
+    font-size: 11px;
+    color: #f97316;
+    margin-top: -4px;
+    margin-left: 48px; /* 닉네임 라벨(40px) + gap(8px)에 맞춰 입력창 시작 위치와 정렬 */
+}
+
+.profile-save-btn {
+    margin-top: 2px;
+    padding: 8px 18px;   /* 기본 버튼(10px 18px)보다 살짝 낮춤 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.profile-save-btn-ticket {
+    background-color: #46e573 !important;
+    color: #0f172a !important;
+    border: 1px solid #32cf5e !important;
+}
+
+.profile-ticket-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.profile-saved-msg {
+    color: #16a34a;
+    font-size: 11px;
+    text-align: center;
+    margin-top: -2px;
+}
+
+.profile-guest-msg {
+    color: #94a3b8;
+    font-size: 11px;
+    text-align: center;
+    margin-top: -2px;
+}
+
+input:focus, textarea:focus {
+    border-color: #0f172a;
+}
+
+/* 로그인 상태 확인 전까지 깜빡임을 막기 위해 숨겨두는 클래스 */
+.auth-pending {
+    visibility: hidden;
+}
+
+/* 우측 사이드바 맨 아래 - 버그/신고 문의 이메일. margin-top:auto로 프로필 카드 높이와
+   무관하게 사이드바(flex column) 맨 밑에 항상 붙어서 창 크기에 따라 위치가 동적으로 잡힘 */
+.sidebar-contact-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.sidebar-contact-text {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.4;
+}
+
+.sidebar-contact-text a {
+    color: #94a3b8;
+    text-decoration: underline;
+}
+
+.sidebar-contact-text a:hover {
+    color: #64748b;
+}
+
+/* ==========================================================================
+   확성기 (megaphone) - 좌측 사이드바 패널 (메시지 리스트 + 하단 사용하기 버튼)
+   ========================================================================== */
+.megaphone-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+}
+
+.megaphone-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.megaphone-icon {
+    font-size: 15px;
+}
+
+/* 메시지 리스트 - 사이드바 안에서 남는 공간을 채우고 넘치면 스크롤 */
+.megaphone-message-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+}
+
+.megaphone-message-item {
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.megaphone-message-sender {
+    font-weight: 800;
+    color: #0f172a;
+    margin-right: 4px;
+}
+
+.megaphone-message-text {
+    color: #334155;
+    word-break: break-word;
+}
+
+.megaphone-message-time {
+    margin-top: 4px;
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.megaphone-empty-text {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 20px 0;
+}
+
+/* 무한 스크롤로 다음 20개를 불러오는 동안 리스트 맨 아래에 잠깐 표시 */
+.megaphone-loading-more {
+    padding: 10px 0;
+    flex-shrink: 0;
+}
+
+/* 리스트 아래 - 보유 개수 + 사용하기 버튼 (항상 하단 고정) */
+.megaphone-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.megaphone-count-text {
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+}
+
+.megaphone-use-btn {
+    width: 100%;
+}
+
+/* 티켓이 없거나 로그인 전이면 더 흐릿하게 (기본 disabled 스타일보다 강조) */
+.megaphone-use-btn:disabled {
+    opacity: 0.5;
+}
+
+.megaphone-modal-hint {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: -6px;
+}
+
+/* 방에 들어가 있는 동안(room-active)은 확성기 리스트를 낮게 눌러서
+   위에 있는 방 인원 리스트와 공간을 나눠 씀 */
+.megaphone-panel.room-active .megaphone-message-list {
+    flex: 0 0 auto;
+    max-height: 100px;
+}
+
+/* ==========================================================================
+   방 인원 리스트 - 방에 들어가 있을 때만 확성기 패널 "위쪽"에 표시됨
+   ========================================================================== */
+.room-participant-panel {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    max-height: 260px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.room-participant-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    padding-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.room-participant-icon {
+    font-size: 15px;
+}
+
+.room-participant-count-pill {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.room-participant-list {
+    flex: 1;
+    min-height: 0;
+    max-height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+}
+
+.room-participant-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    color: #334155;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+/* 닉네임 첫 글자를 원형 아바타로 표시 (일반 참가자) */
+.room-participant-avatar {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+}
+
+.room-participant-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 방장 이름 옆 왕관 아이콘 */
+.room-participant-crown {
+    flex-shrink: 0;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.room-participant-item.is-host {
+    background: #fffbeb;
+    border-color: #fde68a;
+    font-weight: 700;
+    color: #92400e;
+}
+
+.room-participant-item.is-host .room-participant-avatar {
+    background: #fde68a;
+    color: #92400e;
+}
+
+.room-participant-empty {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 20px 0;
+}
+
+/* ==========================================================================
+   반응형 레이아웃
+   - 1200px 부근부터 서서히 여백/폭을 줄이고,
+   - 860px 이하에서는 좌우 사이드바를 "드로어"로 전환한다
+   (드로어 열고/닫는 토글 버튼과 JS는 navbar-style.css / responsive-nav.js 참고)
+   ========================================================================== */
+
+/* 1단계: 넓은 화면에서 살짝 좁아질 때 — 3분할 폭을 자연스럽게 축소 */
+@media (max-width: 1300px) {
+    .app-stage {
+        padding: 0 24px;
+    }
+
+    .stage-sidebar {
+        width: 200px;
+        min-width: 200px;
+    }
+
+    .stage-content {
+        width: auto;
+        min-width: 0;
+        flex: 1;
+    }
+}
+
+/* 2단계: 태블릿 폭 — 사이드바를 더 좁히고, 채널 목록 글씨도 살짝 축소 */
+@media (max-width: 1040px) {
+    .app-stage {
+        padding: 0 16px;
+        gap: 12px;
+    }
+
+    .stage-sidebar {
+        width: 160px;
+        min-width: 160px;
+        padding: 16px 12px;
+    }
+
+    .room-list-table {
+        font-size: 13px;
+    }
+
+    .room-list-table th,
+    .room-list-row td {
+        padding: 8px 10px;
+    }
+}
+
+/* 3단계: 860px 이하(모바일) — 좌우 사이드바를 화면 밖 드로어로 전환하고
+   중앙 콘텐츠가 전체 폭을 차지하게 함 */
+@media (max-width: 860px) {
+    .app-stage {
+        padding: 0;
+        gap: 0;
+    }
+
+    .stage-content {
+        width: 100%;
+        min-width: 0;
+        padding: 20px 16px;
+    }
+
+    /* 사이드바는 fixed 드로어로 전환 — 평소엔 화면 밖에 숨어있다가
+       .drawer-open 클래스가 붙으면 슬라이드 인 */
+    .stage-sidebar {
+        position: fixed;
+        top: 60px; /* 폴백 값 — 실제 값은 JS(responsive-nav.js)가 navbar 실측 높이로 덮어씀 */
+        bottom: 0;
+        width: 78vw;
+        max-width: 300px;
+        min-width: 0;
+        z-index: 200;
+        box-shadow: 0 0 24px rgba(15, 23, 42, 0.2);
+        transition: transform 0.25s ease;
+    }
+
+    .stage-sidebar-left {
+        left: 0;
+        transform: translateX(-100%);
+        border-right: none;
+    }
+
+    .stage-sidebar-right {
+        right: 0;
+        transform: translateX(100%);
+        border-left: none;
+    }
+
+    .stage-sidebar.drawer-open {
+        transform: translateX(0);
+    }
+
+    /* 채널 표: 컬럼을 숨기지 않고, 화면이 좁아지는 만큼
+       전체 컬럼 폭 비율과 폰트/패딩을 같이 줄여서 6개 다 유지 */
+    .room-list-wrapper {
+        overflow-x: auto; /* 그래도 너무 좁아지면 최후의 수단으로 스크롤 허용 */
+    }
+
+    .room-list-table {
+        min-width: 0;
+        table-layout: fixed;
+        font-size: 12.5px;
+    }
+
+    .room-list-table th,
+    .room-list-row td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 7px 6px;
+    }
+
+    /* [수정] 헤더(th)는 컴팩트하게 유지하고, 실제 행(td)만 위아래로 넉넉하게
+       키워서 모바일에서 손가락으로 누르기 편하게 함 (기존엔 7px로 너무 얇았음) */
+    .room-list-row td {
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    /* [수정] 데스크탑에서 쓰던 position:absolute는 channel-layout(콘텐츠 높이 기준) 안에서만
+       "화면 하단"이었음. 모바일에서는 방 목록+헤더+여백을 합친 실제 콘텐츠 높이가
+       뷰포트보다 커지는 경우가 많아서, stage-content가 스크롤되고 버튼이 그 늘어난
+       콘텐츠 맨 아래(스크롤해야 보이는 위치)에 있는 문제가 있었음.
+       모바일에서는 콘텐츠 높이와 무관하게 "지금 보이는 화면" 기준으로 고정되도록
+       position:fixed로 전환해서 항상 화면 안에 떠 있게 함. */
+    .room-list-refresh-btn {
+        position: fixed;
+        right: 16px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        width: 50px;
+        height: 50px;
+    }
+
+    .room-list-refresh-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .room-list-table th:nth-child(1) { width: 13% !important; }
+    .room-list-table th:nth-child(2) { width: 32% !important; }
+    .room-list-table th:nth-child(3) { width: 16% !important; }
+    .room-list-table th:nth-child(4) { width: 14% !important; }
+    .room-list-table th:nth-child(5) { width: 13% !important; }
+    .room-list-table th:nth-child(6) { width: 12% !important; }
+
+    .room-creator input {
+        width: 140px;
+    }
+
+    /* 다른 페이지(온로그/게시판/상점 등)에서 쓰는 카드형 메뉴도 1열로 */
+    .menu-selector {
+        grid-template-columns: 1fr;
+    }
+
+    /* [버그 수정 1] 방 채팅창: absolute + 고정 550px 높이 대신
+       화면에 직접 fixed로 붙이고 100dvh(동적 뷰포트 높이)를 사용.
+       dvh는 모바일 브라우저의 주소창/하단 바가 접히고 펼쳐지는 걸
+       자동으로 반영해줘서, 입력창이 그 바에 가려지지 않고 항상
+       실제 보이는 화면 맨 아래에 위치하게 됨. */
+    .channel-chat-overlay {
+        position: fixed;
+        inset: 0;
+        top: var(--navbar-height, 60px); /* 상단 네브바 아래부터 시작 (실측값은 responsive-nav.js가 --navbar-height로 덮어씀) */
+        width: 100%;
+        height: auto;
+        border-radius: 0;
+        border: none;
+        z-index: 50; /* 확성기/프로필 드로어(200), 모달(300)보다는 아래에 오도록 */
+    }
+
+    /* 모바일에서는 이 채팅창이 화면 전체를 덮어서 바깥 .view-header(제목/나가기 버튼)가
+       가려지므로, 그 대신 채팅창 안쪽에 있는 자체 헤더를 노출시킴 */
+    .channel-chat-overlay .overlay-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    /* 1:1/랜덤 채팅 등에서 쓰이는 chat-wrapper도 같은 방식으로 화면 전체를 채우게 함 */
+    .chat-wrapper {
+        height: 100dvh;
+    }
+
+    /* 입력줄 하단에 아이폰 홈 인디케이터 등 안전영역만큼 여백 추가 */
+    .chat-input-bar {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    /* fixed로 화면에 붙으면서 .stage-content가 주던 좌우 여백을 못 받게 됐으므로
+       채팅 표시 영역/입력줄 안쪽에 직접 여백을 되살려줌
+       (없으면 말풍선이 화면 끝에 붙고, max-width:60%가 더 넓은 폭 기준이라 풍선도 길어 보임) */
+    .channel-chat-overlay .chat-display {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .channel-chat-overlay .chat-input-bar {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    /* [버그 수정 2] 모바일에서 입력창 포커스 시 자동 확대 방지.
+       iOS/모바일 크롬은 font-size가 16px 미만인 input/textarea에
+       포커스하면 자동으로 화면을 확대함. 16px 이상이면 확대 안 일어남. */
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    textarea,
+    select {
+        font-size: 16px;
+    }
+}
+
+/* 4단계: 480px 이하 — 폭이 더 부족한 만큼 한 번 더 압축 (컬럼은 계속 6개 유지) */
+@media (max-width: 480px) {
+    .room-list-table {
+        font-size: 11px;
+    }
+
+    .room-list-table th,
+    .room-list-row td {
+        padding: 6px 4px;
+    }
+
+    /* [수정] 더 좁은 화면에서도 행 높이는 손가락으로 누르기 편하게 유지 */
+    .room-list-row td {
+        padding-top: 13px;
+        padding-bottom: 13px;
+    }
+
+    .room-list-table th:nth-child(1) { width: 12% !important; }
+    .room-list-table th:nth-child(2) { width: 28% !important; }
+    .room-list-table th:nth-child(3) { width: 16% !important; }
+    .room-list-table th:nth-child(4) { width: 15% !important; }
+    .room-list-table th:nth-child(5) { width: 14% !important; }
+    .room-list-table th:nth-child(6) { width: 15% !important; }
+}
+
+/* 데스크탑 폭으로 돌아왔을 때는 드로어 배경이 남아있지 않도록 안전장치 */
+@media (min-width: 861px) {
+    .mobile-drawer-backdrop {
+        display: none !important;
+    }
+}

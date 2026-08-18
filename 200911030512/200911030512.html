@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>관리자</title>
+<link rel="stylesheet" href="./200911030512-style.css">
+</head>
+<body>
+
+<!-- 접근 확인 전 / 접근 불가 화면 -->
+<div id="gate-screen" class="gate-screen">
+    <div class="gate-box">
+        <div class="gate-spinner" id="gate-spinner"></div>
+        <p id="gate-message">권한을 확인하는 중입니다...</p>
+        <a href="/index.html" class="gate-home-link">메인으로 돌아가기</a>
+    </div>
+</div>
+
+<!-- 관리자 앱 본체 -->
+<div id="admin-app" class="admin-app hidden">
+
+    <aside class="admin-sidebar">
+        <div class="admin-brand">Undergarden <span>Admin</span></div>
+
+        <nav class="admin-nav">
+            <button class="admin-nav-btn active" data-panel="dashboard">
+                <span class="nav-icon">📊</span> 대시보드
+            </button>
+            <button class="admin-nav-btn" data-panel="users">
+                <span class="nav-icon">👤</span> 유저 관리
+            </button>
+            <button class="admin-nav-btn" data-panel="ban">
+                <span class="nav-icon">🚫</span> 밴 관리
+            </button>
+            <button class="admin-nav-btn" data-panel="warning">
+                <span class="nav-icon">⚠️</span> 경고 목록
+            </button>
+            <button class="admin-nav-btn" data-panel="shop">
+                <span class="nav-icon">🛒</span> 상점 관리
+            </button>
+            <button class="admin-nav-btn" data-panel="filter">
+                <span class="nav-icon">🔍</span> 방제목 필터
+            </button>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <span id="admin-whoami">-</span>
+            <button id="admin-logout-btn" class="admin-logout-btn">로그아웃</button>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+
+        <!-- ================= 대시보드 ================= -->
+        <section class="admin-panel active" id="panel-dashboard">
+            <h1 class="panel-title">대시보드</h1>
+            <p class="panel-desc">서비스 전체 현황을 한눈에 확인합니다.</p>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-label">전체 유저 수</div>
+                    <div class="stat-value" id="stat-total-users">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">현재 방 수</div>
+                    <div class="stat-value" id="stat-total-rooms">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">게시물 수</div>
+                    <div class="stat-value" id="stat-total-posts">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">온로그 수</div>
+                    <div class="stat-value" id="stat-total-logs">-</div>
+                </div>
+            </div>
+
+            <div class="usage-grid">
+                <div class="usage-card">
+                    <div class="usage-card-header">
+                        <span class="usage-card-title">DB 용량 (Free 플랜 500MB 기준)</span>
+                        <span class="usage-card-value" id="usage-db-text">-</span>
+                    </div>
+                    <div class="usage-bar-track">
+                        <div class="usage-bar-fill" id="usage-db-bar" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="dashboard-refresh-btn" class="secondary-btn">새로고침</button>
+        </section>
+
+        <!-- ================= 유저 관리 ================= -->
+        <section class="admin-panel" id="panel-users">
+            <h1 class="panel-title">유저 관리</h1>
+            <p class="panel-desc">이메일, 닉네임, 또는 user_id로 유저를 검색합니다.</p>
+
+            <div class="search-bar">
+                <input type="text" id="user-search-input" placeholder="이메일 / 닉네임 / user_id 검색 (비워두면 최근 가입순 50명)">
+                <button id="user-search-btn" class="primary-btn">검색</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="admin-table" id="user-table">
+                    <thead>
+                        <tr>
+                            <th>닉네임</th>
+                            <th>이메일</th>
+                            <th>나이/성별</th>
+                            <th>지역</th>
+                            <th>젬</th>
+                            <th>연속출석</th>
+                            <th>가입일</th>
+                            <th>최근 로그인</th>
+                            <th>관리자</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body">
+                        <tr><td colspan="9" class="table-empty">검색 결과가 여기에 표시됩니다.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="user-pagination"></div>
+        </section>
+
+        <!-- ================= 밴 관리 ================= -->
+        <section class="admin-panel" id="panel-ban">
+            <h1 class="panel-title">밴 관리</h1>
+            <p class="panel-desc">필터링 위반 누적(8회)으로 현재 정지 중인 유저 목록입니다. 정지 기간이 지나면 자동으로 목록에서 사라집니다.</p>
+
+            <div class="table-wrap">
+                <table class="admin-table" id="ban-table">
+                    <thead>
+                        <tr>
+                            <th>닉네임</th>
+                            <th>이메일</th>
+                            <th>영역</th>
+                            <th>정지 해제 시각</th>
+                            <th>사유</th>
+                            <th>정지 처리일</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ban-table-body">
+                        <tr><td colspan="7" class="table-empty">불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="ban-pagination"></div>
+        </section>
+
+        <!-- ================= 경고 목록 ================= -->
+        <section class="admin-panel" id="panel-warning">
+            <h1 class="panel-title">경고 목록</h1>
+            <p class="panel-desc">필터링 위반이 누적되어 경고 상태(1~7회)인 유저 목록입니다. 8회에 도달하면 자동으로 2일 정지되며 밴 관리 목록으로 이동합니다.</p>
+
+            <div class="table-wrap">
+                <table class="admin-table" id="warning-table">
+                    <thead>
+                        <tr>
+                            <th>닉네임</th>
+                            <th>이메일</th>
+                            <th>영역</th>
+                            <th>위반 횟수</th>
+                            <th>최근 위반 내용</th>
+                            <th>마지막 위반 시각</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="warning-table-body">
+                        <tr><td colspan="7" class="table-empty">불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="warning-pagination"></div>
+        </section>
+
+        <!-- ================= 상점 관리 ================= -->
+        <section class="admin-panel" id="panel-shop">
+            <h1 class="panel-title">상점 관리</h1>
+            <p class="panel-desc">상점에 노출되는 아이템을 추가, 수정, 삭제합니다.</p>
+
+            <button id="shop-add-btn" class="primary-btn shop-add-btn">+ 새 아이템 추가</button>
+
+            <div class="table-wrap">
+                <table class="admin-table" id="shop-table">
+                    <thead>
+                        <tr>
+                            <th>정렬</th>
+                            <th>아이콘</th>
+                            <th>item_key</th>
+                            <th>이름</th>
+                            <th>가격</th>
+                            <th>활성화</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shop-table-body">
+                        <tr><td colspan="7" class="table-empty">불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ================= 방제목 필터 ================= -->
+        <section class="admin-panel" id="panel-filter">
+            <h1 class="panel-title">방제목 필터</h1>
+            <p class="panel-desc">등록된 단어가 방 제목에 포함되어 있으면 방 개설이 차단됩니다.</p>
+
+            <div class="search-bar">
+                <input type="text" id="filter-word-input" placeholder="금지할 단어 입력" maxlength="30">
+                <button id="filter-word-add-btn" class="primary-btn">+ 추가</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="admin-table" id="filter-table">
+                    <thead>
+                        <tr>
+                            <th>금지어</th>
+                            <th>등록일</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filter-table-body">
+                        <tr><td colspan="3" class="table-empty">불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- 유저 상세 모달 -->
+<div class="modal-overlay hidden" id="user-detail-overlay">
+    <div class="modal-box">
+        <button class="modal-close-btn" id="user-detail-close-btn">✕</button>
+        <h2 class="modal-title">유저 상세 정보</h2>
+        <div id="user-detail-body" class="user-detail-body">
+            <p class="table-empty">불러오는 중...</p>
+        </div>
+    </div>
+</div>
+
+<!-- 상점 아이템 추가/수정 모달 -->
+<div class="modal-overlay hidden" id="shop-edit-overlay">
+    <div class="modal-box">
+        <button class="modal-close-btn" id="shop-edit-close-btn">✕</button>
+        <h2 class="modal-title" id="shop-edit-title">아이템 추가</h2>
+
+        <form id="shop-edit-form" class="shop-edit-form">
+            <input type="hidden" id="shop-edit-id">
+
+            <label>item_key (고유 코드)</label>
+            <input type="text" id="shop-edit-item-key" required placeholder="예: megaphone_ticket">
+
+            <label>이름</label>
+            <input type="text" id="shop-edit-name" required placeholder="예: 확성기 티켓">
+
+            <label>설명</label>
+            <textarea id="shop-edit-description" rows="3" placeholder="상품 설명"></textarea>
+
+            <label>가격 (젬)</label>
+            <input type="number" id="shop-edit-price" required min="0" step="1">
+
+            <label>아이콘 파일명 (icon 폴더 안의 파일명)</label>
+            <input type="text" id="shop-edit-icon" placeholder="gem-icon.png">
+
+            <label>정렬 순서</label>
+            <input type="number" id="shop-edit-sort-order" value="0" step="1">
+
+            <label class="checkbox-label">
+                <input type="checkbox" id="shop-edit-is-active" checked>
+                판매 활성화
+            </label>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn" id="shop-edit-cancel-btn">취소</button>
+                <button type="submit" class="primary-btn">저장</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./200911030512-logic.js"></script>
+</body>
+</html>

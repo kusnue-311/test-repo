@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>언더가든 - 온로그</title>
+    <meta name="description" content="온로그를 통해서 현재 다른사람들은 무엇을 하고 지내나 알아보세요!">
+    <link rel="icon" href="./icon/no_back.png" type="image/png">
+    <link rel="stylesheet" href="./css/main-style.css">
+    <link rel="stylesheet" href="./css/navbar-style.css">
+    <link rel="stylesheet" href="./css/on_log-style.css">
+</head>
+<body>
+
+    <!-- 전체 공통 상단 영역 -->
+    <header class="app-navbar">
+        <div class="navbar-left-cluster">
+            <button class="navbar-hamburger-btn" id="navbar-hamburger-btn" onclick="toggleMobileDrawer('left')" aria-label="메뉴 열기">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="brand" onclick="window.location.href='/index.html'">
+                <img src="./icon/no_back.png" alt="Undergarden Logo" class="brand-logo">
+                <span>Undergarden</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn" id="tab-rooms" onclick="window.location.href='/index.html'">채팅 채널</button>
+            <button class="tab-btn" id="tab-random" onclick="window.location.href='/rand-chat.html'">랜덤 채팅</button>
+            <button class="tab-btn" id="tab-onlog" onclick="window.location.href='/on-log.html'">온로그</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/board.html'">게시판</button>
+            <button class="tab-btn" id="tab-board" onclick="window.location.href='/shop.html'">상점</button>
+        </nav>
+
+        <div class="navbar-right-cluster">
+            <!-- [수정] 로그인 상태 표시 영역 배치 -->
+            <div class="navbar-right-zone" id="navbar-auth-zone">
+                <button class="nav-login-btn" onclick="signInWithKakao()">로그인</button>
+            </div>
+            <button class="navbar-profile-btn" id="navbar-profile-btn" onclick="toggleMobileDrawer('right')" aria-label="프로필 열기">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 모바일에서 좌/우 드로어가 열렸을 때 뒤를 덮는 반투명 배경 (탭하면 닫힘) -->
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- 메인 컨테이너 -->
+    <main class="app-stage">
+        
+        <!-- [좌측 영역] 확성기 -->
+        <aside class="stage-sidebar stage-sidebar-left" id="sidebar-left">
+            <div class="megaphone-panel">
+                <div class="megaphone-panel-header">
+                    <span class="megaphone-icon">📢</span>
+                    <span class="megaphone-title">확성기</span>
+                </div>
+
+                <div class="megaphone-message-list" id="megaphone-message-list">
+                    <p class="megaphone-empty-text">불러오는 중...</p>
+                </div>
+
+                <div class="megaphone-footer">
+                    <div class="megaphone-count-text" id="megaphone-count-text">불러오는 중...</div>
+                    <button class="action-btn megaphone-use-btn" id="megaphone-use-btn" disabled onclick="openMegaphoneModal()">사용하기</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- [중앙 영역] 온로그 메인 화면 -->
+        <div class="stage-content">
+            <section id="view-onlog" class="page-view active">
+                
+                <!-- 온로그 상단 헤더 -->
+                <div class="view-header">
+                    <h2>온로그 (On-Log)</h2>
+                    <span class="log-info-text">📸 지금 나만의 스토리를 공유해보세요.</span>
+                </div>
+
+                <!-- 1. 글쓰기 폼 영역 (텍스트 + 선택적 이미지) -->
+                <div class="log-write-container">
+                    <div class="log-write-box">
+                        <textarea id="log-content-input" placeholder="지금 무슨 생각을 하고 계신가요?"></textarea>
+                        
+                        <div class="log-write-actions">
+                            <!-- 파일 업로드 커스텀 버튼 -->
+                            <label for="log-image-input" class="image-upload-btn">
+                                🖼️ 사진 추가
+                            </label>
+                            <input type="file" id="log-image-input" accept="image/*" onchange="previewImage(event)" style="display: none;">
+                            
+                            <button class="action-btn submit-log-btn" onclick="submitLog()">올리기</button>
+                        </div>
+
+                        <!-- 이미지 미리보기 영역 -->
+                        <div id="image-preview-wrapper" class="hidden">
+                            <img id="image-preview" src="" alt="업로드 이미지 미리보기">
+                            <button class="remove-preview-btn" onclick="removePreviewImage()">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 온로그 타임라인 피드 영역 (JS에서 동적으로 데이터 주입) -->
+                <div class="log-feed-container" id="log-feed-list">
+                    <!-- JavaScript로 그려진 포스트 카드가 여기에 동적으로 생성됩니다 -->
+                </div>
+
+                <!-- 무한 스크롤 상태 텍스트 ("불러오는 중..." / "모든 게시물을 다 불러왔어요") -->
+                <div class="log-feed-status" id="log-feed-status"></div>
+
+                <!-- 이 엘리먼트가 화면에 보이는 순간 다음 페이지를 자동으로 불러옴 (눈에 안 보이는 감지용) -->
+                <div id="log-feed-sentinel"></div>
+
+            </section>
+        </div>
+
+        <!-- [우측 영역] 내 프로필 수정 (main 페이지와 동일한 구조) -->
+        <aside class="stage-sidebar stage-sidebar-right" id="sidebar-right">
+            <div class="profile-box auth-pending" id="profile-box">
+                <div class="profile-title">내 프로필</div>
+
+                <div class="profile-field">
+                    <label for="profile-nickname">닉네임</label>
+                    <input type="text" id="profile-nickname" maxlength="20" placeholder="닉네임">
+                </div>
+                <p class="profile-nickname-hint hidden" id="profile-nickname-hint">닉네임은 3일에 한 번만 변경 가능해요!</p>
+                <div class="profile-field">
+                    <label for="profile-age">나이</label>
+                    <input type="number" id="profile-age" placeholder="나이">
+                </div>
+                <div class="profile-field">
+                    <label for="profile-gender">성별</label>
+                    <select id="profile-gender">
+                        <option value="">선택 안함</option>
+                        <option value="male">남성</option>
+                        <option value="female">여성</option>
+                    </select>
+                </div>
+                <div class="profile-field">
+                    <label for="profile-region">지역</label>
+                    <input type="text" id="profile-region" placeholder="지역">
+                </div>
+
+                <button class="action-btn profile-save-btn" onclick="submitProfileSave()">저장</button>
+                <div class="profile-saved-msg hidden" id="profile-saved-msg">저장되었습니다 ✓</div>
+                <div class="profile-guest-msg hidden" id="profile-guest-msg">로그인 후 프로필을 설정할 수 있어요</div>
+            </div>
+
+            <div class="sidebar-contact-footer">
+                <p class="sidebar-contact-text">버그 및 신고는 : <a href="mailto:nexushub031@gmail.com">nexushub031@gmail.com</a></p>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- 확성기 메시지 입력 모달 -->
+    <div class="pw-modal-overlay hidden" id="megaphone-modal-overlay">
+        <div class="pw-modal-box">
+            <h3>📢 확성기 사용</h3>
+            <textarea id="megaphone-modal-input" maxlength="200" rows="4" placeholder="모두에게 전달할 메시지를 입력하세요 (최대 200자)"></textarea>
+            <p class="megaphone-modal-hint">전송 시 확성기 티켓 1장이 소모되며, 취소할 수 없습니다.</p>
+            <div class="form-control-btns">
+                <button class="cancel-btn" onclick="closeMegaphoneModal()">취소</button>
+                <button class="action-btn" onclick="submitMegaphoneMessage()">전송</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- [수정] 외부 라이브러리 및 Supabase 클라이언트 먼저 로드 후 로직 스크립트 실행 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-client.js"></script>
+    <script src="./js/responsive-nav.js"></script>
+    <script src="./js/profile-widget.js"></script>
+    <script src="./js/on_log-logic.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+/* 상태 박스 공통 정의 (대기 / 시작 화면 - 중앙 칸 높이에 맞춤) */
+.chat-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 600px; /* 고정 높이를 주어 안정적인 밸런스 유지 */
+    text-align: center;
+    padding: 40px;
+}
+
+.chat-state-box .welcome-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.chat-state-box h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+.chat-state-box p {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+/* 매칭 시작 연두색 포인트 버튼 */
+.start-match-btn {
+    background-color: #46e573 !important;
+    color: #0f172a !important;
+    border: 1px solid #32cf5e;
+    padding: 12px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.start-match-btn:hover {
+    background-color: #32cf5e !important;
+    transform: translateY(-1px);
+}
+
+.stop-match-btn {
+    padding: 10px 24px;
+}
+
+/* 뱅글뱅글 도는 레이더 탐색 애니메이션 */
+.radar-scan {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #f1f5f9;
+    border-top: 4px solid #46e573; /* 로딩 부분은 연두색 테마 적용 */
+    border-radius: 50%;
+    margin-bottom: 24px;
+    animation: spin-radar 1s linear infinite;
+}
+
+@keyframes spin-radar {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 
+   ★ 이중 테두리 제거 및 꽉 찬 전체 화면 레이아웃 정의
+   바깥 네모 상자를 없애고 스테이지 전체 너비와 높이를 시원하게 쓰도록 설계함
+*/
+.chat-wrapper-full {
+    height: 650px; /* 기존보다 세로 높이를 더 넓혀서 가독성 확보 */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 상단 연결 헤더 주변 여백과 폰트 가독성 보정 */
+.chat-wrapper-full .overlay-header {
+    padding: 16px 0; /* 좌우 테두리가 사라졌으므로 패딩을 0으로 붙여 정렬 맞춤 */
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+}
+
+/* 메시지가 뿌려지는 영역 배경을 본문 화이트와 밀착 시킴
+   간격은 main-style.css의 .chat-display 로직(기본 gap 4px + 발신자 바뀔 때 margin-top 8px)을
+   그대로 물려받도록 여기서 gap을 따로 재정의하지 않음 */
+.chat-wrapper-full .chat-display {
+    flex: 1;
+    padding: 20px 0; /* 불필요한 이중 여백 제거 */
+    overflow-y: auto;
+    background: #ffffff; 
+    display: flex;
+    flex-direction: column;
+}
+
+/* 하단 입력 폼 정렬 */
+.chat-wrapper-full .chat-input-bar {
+    padding: 16px 0;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 10px;
+}
+
+/* 우측 사이드바 배너 */
+.sidebar-banner {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.sidebar-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+/* ==========================================================================
+   모바일: 매칭 완료 화면(.chat-wrapper-full)을 650px 고정 높이 대신
+   화면에 fixed로 붙이고 100dvh를 사용 (main-style.css의 .channel-chat-overlay와
+   동일한 방식 - 모바일 크롬 하단 바에 입력창이 가려지는 문제 방지)
+   ========================================================================== */
+@media (max-width: 860px) {
+    .chat-wrapper-full {
+        position: fixed;
+        inset: 0;
+        top: var(--navbar-height, 60px);
+        width: 100%;
+        height: auto;
+        border-radius: 0;
+        z-index: 250;
+    }
+
+    /* main-style.css의 공통 .chat-input-bar 세이프에어리어 규칙보다
+       이쪽(.chat-wrapper-full .chat-input-bar)이 더 구체적이라
+       padding: 16px 0에 덮여버리므로 여기서 다시 명시 */
+    .chat-wrapper-full .chat-input-bar {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    /* fixed로 화면에 붙으면서 .stage-content가 주던 좌우 여백을 못 받게 됐고,
+       원래 .chat-display/.chat-input-bar/.overlay-header가 좌우 패딩 0으로
+       설계되어 있었으므로(바깥 여백을 믿고 그렇게 만든 것) 여기서 다시 채워줌.
+       없으면 말풍선이 화면 끝에 붙고, max-width:60%가 더 넓은 폭 기준이라 풍선도 길어 보임. */
+    .chat-wrapper-full .chat-display,
+    .chat-wrapper-full .chat-input-bar,
+    .chat-wrapper-full .overlay-header {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
