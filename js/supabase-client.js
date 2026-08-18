@@ -226,7 +226,7 @@ async function fetchMyProfile() {
 
     const { data, error } = await supabaseClient
         .from('profiles')
-        .select('nickname, age, gender, region, nickname_changed_at')
+        .select('nickname, age, gender, region, nickname_changed_at, avatar_url')
         .eq('user_id', cachedSession.user.id)
         .maybeSingle();
 
@@ -257,6 +257,129 @@ async function saveMyProfile(profile) {
     }
 
     return { ok: true, data: Array.isArray(data) ? data[0] : data };
+}
+
+// ==========================================================================
+// 프로필 사진 (avatar)
+// - main-logic.js(채팅 스트림)/profile-widget.js(프로필 박스)에서 공통으로
+//   DEFAULT_AVATAR_SRC를 사용하므로, 여기(가장 먼저 로드되는 파일) 한 곳에만 정의함
+// - 실제 프로젝트의 기본(익명) 아바타 이미지 경로에 맞게 아래 값만 바꿔주면 됨
+// ==========================================================================
+const DEFAULT_AVATAR_SRC = '../icon/default-avatar.png';
+
+const AVATAR_BUCKET = 'avatars';
+const AVATAR_MAX_DIMENSION = 512; // 정사각형 한 변 기준 최대 픽셀
+const AVATAR_JPEG_QUALITY = 0.85;
+const AVATAR_MAX_SIZE = 5 * 1024 * 1024; // 압축 전 원본 업로드 상한 (5MB)
+
+// 이미지를 정중앙 기준 정사각형으로 크롭한 뒤 리사이즈 + JPEG 압축
+function compressAvatarImage(file) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+            const outSize = Math.min(side, AVATAR_MAX_DIMENSION);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = outSize;
+            canvas.height = outSize;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, outSize, outSize);
+
+            canvas.toBlob(
+                (blob) => {
+                    if (!blob) {
+                        reject(new Error('이미지 처리에 실패했습니다.'));
+                        return;
+                    }
+                    resolve(blob);
+                },
+                'image/jpeg',
+                AVATAR_JPEG_QUALITY
+            );
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('이미지를 불러올 수 없습니다.'));
+        };
+
+        img.src = objectUrl;
+    });
+}
+
+// 프로필 사진 업로드 + 저장을 한번에 처리함.
+// - 경로는 항상 "유저ID/avatar.jpg" 고정 (upsert) -> 예전 사진을 계속 안 남기고 덮어씀
+// - 경로가 고정이라 재업로드해도 URL 문자열이 그대로라 브라우저/CDN 캐시에 옛날 사진이 남을 수 있음.
+//   그래서 저장되는 URL 뒤에 매번 새 ?v=타임스탬프를 붙여서 DB(profiles.avatar_url)에 저장하고,
+//   이 값이 그대로 채팅 메시지 등 다른 곳에도 쓰이게 됨
+// 반환값: { ok: true, avatarUrl } | { ok: false, error }
+async function uploadMyAvatar(file) {
+    if (!isLoggedIn()) {
+        return { ok: false, error: '로그인이 필요합니다.' };
+    }
+
+    if (!file.type || !file.type.startsWith('image/')) {
+        return { ok: false, error: '이미지 파일만 업로드할 수 있습니다.' };
+    }
+
+    if (file.size > AVATAR_MAX_SIZE) {
+        return { ok: false, error: '이미지 용량은 5MB를 넘을 수 없습니다.' };
+    }
+
+    let blob;
+    try {
+        blob = await compressAvatarImage(file);
+    } catch (err) {
+        console.error('프로필 사진 처리 오류:', err);
+        return { ok: false, error: '이미지 처리 중 문제가 발생했습니다.' };
+    }
+
+    const uid = cachedSession.user.id;
+    const path = `${uid}/avatar.jpg`;
+
+    const { error: uploadError } = await supabaseClient
+        .storage
+        .from(AVATAR_BUCKET)
+        .upload(path, blob, {
+            cacheControl: '31536000',
+            upsert: true,
+            contentType: 'image/jpeg'
+        });
+
+    if (uploadError) {
+        console.error('프로필 사진 업로드 오류:', uploadError);
+        return { ok: false, error: '이미지 업로드에 실패했습니다. 잠시 후 다시 시도해주세요.' };
+    }
+
+    const { data: publicUrlData } = supabaseClient
+        .storage
+        .from(AVATAR_BUCKET)
+        .getPublicUrl(path);
+
+    if (!publicUrlData?.publicUrl) {
+        return { ok: false, error: '이미지 URL을 가져오지 못했습니다.' };
+    }
+
+    const versionedUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+
+    const { data: rpcData, error: rpcError } = await supabaseClient.rpc('update_profile_avatar', {
+        p_avatar_url: versionedUrl
+    });
+
+    if (rpcError) {
+        console.error('프로필 사진 저장 오류:', rpcError);
+        return { ok: false, error: '이미지 저장 중 문제가 발생했습니다.' };
+    }
+
+    const saved = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+    return { ok: true, avatarUrl: saved?.avatar_url || versionedUrl };
 }
 
 // 최초 로드 시 현재 세션 확인
@@ -475,7 +598,7 @@ async function sendRoomMessageRemote(roomId, message, messageType = null) {
     const { data, error } = await supabaseClient
         .from('chat_messages')
         .insert(payload)
-        .select('id, room_id, sender_id, sender_name, message, message_type, created_at')
+        .select('id, room_id, sender_id, sender_name, avatar_url, message, message_type, created_at')
         .single();
 
     if (error) {
@@ -802,7 +925,7 @@ function unsubscribeFromRandomQueue() {
 async function fetchRandomRoomMessages(roomId) {
     const { data, error } = await supabaseClient
         .from('random_chat_messages')
-        .select('id, room_id, sender_id, sender_name, message, message_type, created_at')
+        .select('id, room_id, sender_id, sender_name, avatar_url, message, message_type, created_at')
         .eq('room_id', roomId)
         .order('created_at', { ascending: true })
         .limit(200);
@@ -826,7 +949,7 @@ async function sendRandomMessageRemote(roomId, message, messageType) {
     const { data, error } = await supabaseClient
         .from('random_chat_messages')
         .insert(payload)
-        .select('id, room_id, sender_id, sender_name, message, message_type, created_at')
+        .select('id, room_id, sender_id, sender_name, avatar_url, message, message_type, created_at')
         .single();
 
     if (error) {
