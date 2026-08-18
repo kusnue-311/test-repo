@@ -694,12 +694,26 @@ function renderRoomStream() {
             div.classList.add('consecutive');
         }
 
-        // 상대방 메시지이면서, 직전 메시지와 발신자가 다를 때만 이름 표시
+        // 상대방 메시지이면서, 직전 메시지와 발신자가 다를 때만 이름(+사진) 표시
         if (!isMe && !isSameSenderAsBefore) {
+            const nameRow = document.createElement('div');
+            nameRow.className = 'chat-sender-row';
+
+            const avatarImg = document.createElement('img');
+            avatarImg.className = 'chat-sender-avatar';
+            avatarImg.src = m.avatar_url || DEFAULT_AVATAR_SRC;
+            avatarImg.alt = '';
+            avatarImg.loading = 'lazy';
+            // 사진 URL이 깨져있거나(삭제된 파일 등) 로드 실패 시 기본 이미지로 대체
+            avatarImg.onerror = () => { avatarImg.onerror = null; avatarImg.src = DEFAULT_AVATAR_SRC; };
+            nameRow.appendChild(avatarImg);
+
             const nameEl = document.createElement('div');
             nameEl.className = 'chat-sender-name';
             nameEl.innerText = m.sender_name || '익명';
-            div.appendChild(nameEl);
+            nameRow.appendChild(nameEl);
+
+            div.appendChild(nameRow);
         }
 
         if (m.message_type === 'image') {
