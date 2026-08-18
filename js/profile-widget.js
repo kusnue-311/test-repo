@@ -12,13 +12,21 @@
 let profileOriginalNickname = '';
 let profileNicknameLocked = false;      // 3일 제한이 아직 안 지났는지
 let profileTicketQty = 0;               // 보유한 닉네임 변경권 개수
+let profileOriginalAvatarUrl = '';      // 현재 저장된 프로필 사진 URL (없으면 기본 이미지 표시)
 
-// 닉네임/나이/성별/지역 4칸을 한번에 활성화/비활성화(회색 처리)
+// 닉네임/나이/성별/지역 4칸 + 프로필 사진 입력칸을 한번에 활성화/비활성화(회색 처리)
 function setProfileFieldsDisabled(disabled) {
-    ['profile-nickname', 'profile-age', 'profile-gender', 'profile-region'].forEach(id => {
+    ['profile-nickname', 'profile-age', 'profile-gender', 'profile-region', 'profile-avatar-input'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = disabled;
     });
+}
+
+// 프로필 박스 상단의 미리보기 <img id="profile-avatar-preview">에 사진을 반영.
+// url이 없으면(비로그인/미설정) 기본(익명) 이미지를 보여줌
+function setProfileAvatarPreview(url) {
+    const img = document.getElementById('profile-avatar-preview');
+    if (img) img.src = url || DEFAULT_AVATAR_SRC;
 }
 
 async function refreshProfileBox() {
@@ -40,6 +48,8 @@ async function refreshProfileBox() {
         document.getElementById('profile-region').value = '';
         profileOriginalNickname = '';
         profileTicketQty = 0;
+        profileOriginalAvatarUrl = '';
+        setProfileAvatarPreview(null);
         applyNicknameCooldownUI(null);
         updateProfileSaveButtonUI();
         return;
@@ -65,6 +75,9 @@ async function refreshProfileBox() {
     document.getElementById('profile-age').value = profile?.age || '';
     document.getElementById('profile-gender').value = profile?.gender || '';
     document.getElementById('profile-region').value = profile?.region || '';
+
+    profileOriginalAvatarUrl = profile?.avatar_url || '';
+    setProfileAvatarPreview(profileOriginalAvatarUrl);
 
     applyNicknameCooldownUI(profile?.nickname_changed_at || null);
     updateProfileSaveButtonUI();
